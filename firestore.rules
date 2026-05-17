@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function user(userId) { return get(/databases/$(database)/documents/users/$(userId)).data; }
+    function currentUser() { return user(request.auth.uid); }
+    function hasRole(role) { return isSignedIn() && currentUser().role == role; }
+    function isStaff() { return hasRole('OWNER') || hasRole('MANAGER') || hasRole('RECEPTIONIST') || hasRole('TRAINER') || hasRole('ACCOUNTANT'); }
+    function isAdmin() { return hasRole('OWNER') || hasRole('MANAGER'); }
+    
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.uid == request.auth.uid 
+          && data.email is string && data.email.size() <= 200
+          && (data.role == 'MEMBER' || !isSignedIn() || isAdmin()); // Non-admins can only create as MEMBER
+      }
+
+      allow get: if isSignedIn() && (request.auth.uid == userId || isStaff());
+      allow list: if isStaff(); // Members shouldn't list all users
+      
+      allow create: if isSignedIn() && userId == request.auth.uid && isValidUser(incoming());
+      
+      allow update: if isSignedIn() && userId == request.auth.uid && (
+        // Action: Update Profile
+        (incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'phone', 'address', 'emergencyContact', 'medicalConditions', 'pin', 'updatedAt'])
+         && incoming().updatedAt == request.time)
+      ) || isAdmin();
+    }
+
+    // 2. Membership Plans
+    match /plans/{planId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // 3. Subscriptions
+    match /subscriptions/{subId} {
+      allow read: if isSignedIn() && (resource.data.memberId == request.auth.uid || isStaff());
+      allow create: if isAdmin() || (isStaff() && incoming().memberId != null);
+      allow update: if isAdmin();
+    }
+
+    // 4. Attendance
+    match /attendance/{attId} {
+      allow read: if isSignedIn() && (resource.data.memberId == request.auth.uid || isStaff());
+      allow create: if hasRole('RECEPTIONIST') || isAdmin();
+      allow update: if isAdmin();
+    }
+
+    // 5. Workouts
+    match /workouts/{workoutId} {
+      allow read: if isSignedIn() && (resource.data.memberId == request.auth.uid || isStaff());
+      allow write: if hasRole('TRAINER') || isAdmin();
+    }
+
+    // 6. Payments
+    match /payments/{paymentId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || hasRole('ACCOUNTANT') || isAdmin());
+      allow write: if hasRole('ACCOUNTANT') || isAdmin() || hasRole('RECEPTIONIST');
+    }
+
+    // 7. Inventory
+    match /inventory/{itemId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || hasRole('MANAGER') || hasRole('RECEPTIONIST');
+    }
+  }
+}

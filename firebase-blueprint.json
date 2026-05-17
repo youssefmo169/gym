@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information including roles and personal details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "MANAGER", "RECEPTIONIST", "TRAINER", "ACCOUNTANT", "MEMBER"] },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "medicalConditions": { "type": "string" },
+        "pin": { "type": "string", "description": "4-digit PIN for quick login" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "MembershipPlan": {
+      "title": "Membership Plan",
+      "description": "Available membership tiers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "durationMonths": { "type": "integer" },
+        "features": { "type": "array" },
+        "isActive": { "type": "boolean" }
+      }
+    },
+    "Subscription": {
+      "title": "Member Subscription",
+      "description": "Links a member to a plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "memberId": { "type": "string" },
+        "planId": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "FROZEN", "CANCELLED"] },
+        "paymentStatus": { "type": "string", "enum": ["PAID", "PENDING", "FAILED"] }
+      }
+    },
+    "Attendance": {
+      "title": "Attendance Log",
+      "description": "Check-in and check-out events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "memberId": { "type": "string" },
+        "checkInTime": { "type": "string", "format": "date-time" },
+        "checkOutTime": { "type": "string", "format": "date-time" },
+        "branchId": { "type": "string" }
+      }
+    },
+    "Workout": {
+      "title": "Workout Plan",
+      "description": "Assigned workout templates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "memberId": { "type": "string" },
+        "trainerId": { "type": "string" },
+        "title": { "type": "string" },
+        "exercises": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Payment": {
+      "title": "Financial Transaction",
+      "description": "Payment records for memberships or POS sales.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["CASH", "CARD", "TRANSFER"] },
+        "type": { "type": "string", "enum": ["MEMBERSHIP", "POS", "PERSONAL_TRAINING"] },
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
+      }
+    },
+    "InventoryItem": {
+      "title": "POS Inventory",
+      "description": "Supplements and gym gear.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "category": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Global user profiles"
+    },
+    "/plans/{planId}": {
+      "schema": "MembershipPlan",
+      "description": "Available membership plans"
+    },
+    "/subscriptions/{subId}": {
+      "schema": "Subscription",
+      "description": "Active subscriptions"
+    },
+    "/attendance/{attId}": {
+      "schema": "Attendance",
+      "description": "Attendance history"
+    },
+    "/workouts/{workoutId}": {
+      "schema": "Workout",
+      "description": "Workout assignments"
+    },
+    "/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "Financial records"
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "POS system stock"
+    }
+  }
+}

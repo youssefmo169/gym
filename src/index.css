@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+:root {
+  --color-gold: #D4AF37;
+  --color-gold-dark: #B8860B;
+  --color-luxury-black: #050505;
+  --color-accent-red: #8B0000;
+  
+  --bg-primary: #050505;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --border-primary: rgba(255, 255, 255, 0.1);
+  --card-bg: rgba(255, 255, 255, 0.05);
+}
+
+:root[class~="light"] {
+  --bg-primary: #f8f9fa;
+  --text-primary: #1a1a1a;
+  --text-secondary: rgba(0, 0, 0, 0.6);
+  --border-primary: rgba(0, 0, 0, 0.1);
+  --card-bg: rgba(255, 255, 255, 0.8);
+  --color-luxury-black: #f8f9fa;
+}
+
+@theme {
+  --color-gold: var(--color-gold);
+  --color-gold-dark: var(--color-gold-dark);
+  --color-luxury-black: var(--color-luxury-black);
+  --color-accent-red: var(--color-accent-red);
+  
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+.luxury-gradient {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a1a 100%);
+}
+
+.gold-text {
+  color: var(--color-gold);
+}
+
+.gold-border {
+  border-color: var(--color-gold);
+}
+
+.gold-button {
+  @apply bg-gold text-white font-semibold px-6 py-2 rounded-sm transition-all hover:bg-gold-dark transform active:scale-95 dark:text-luxury-black;
+}
+
+.luxury-card {
+  @apply bg-[var(--card-bg)] backdrop-blur-md border border-[var(--border-primary)] rounded-xl p-6 shadow-2xl transition-all duration-300;
+}
+
+.glass-panel {
+  @apply bg-[var(--card-bg)] backdrop-blur-xl border border-[var(--border-primary)];
+}
+
+.frosted-bg {
+  @apply bg-[var(--bg-primary)] relative overflow-hidden;
+}
+
+.frosted-bg::before {
+  content: '';
+  @apply absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,_rgba(212,175,55,0.05)_0%,_transparent_50%)] pointer-events-none;
+}
+
